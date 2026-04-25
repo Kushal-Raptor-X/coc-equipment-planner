@@ -1,0 +1,5 @@
+{
+  "S": { "label": "S-tier", "multiplier": 1.3, "color": "#639922" },
+  "A": { "label": "A-tier", "multiplier": 1.1, "color": "#185FA5" },
+  "B": { "label": "B-tier", "multiplier": 1, "color": "#888780" }
+}

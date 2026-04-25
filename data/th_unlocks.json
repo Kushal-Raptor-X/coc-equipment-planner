@@ -1,0 +1,13 @@
+{
+  "8": { "blacksmith": 1, "common_max": 9, "epic_max": 12 },
+  "9": { "blacksmith": 2, "common_max": 9, "epic_max": 12 },
+  "10": { "blacksmith": 3, "common_max": 12, "epic_max": 15 },
+  "11": { "blacksmith": 4, "common_max": 12, "epic_max": 15 },
+  "12": { "blacksmith": 5, "common_max": 15, "epic_max": 18 },
+  "13": { "blacksmith": 6, "common_max": 15, "epic_max": 18 },
+  "14": { "blacksmith": 7, "common_max": 18, "epic_max": 21 },
+  "15": { "blacksmith": 8, "common_max": 18, "epic_max": 24 },
+  "16": { "blacksmith": 9, "common_max": 18, "epic_max": 27 },
+  "17": { "blacksmith": 9, "common_max": 18, "epic_max": 27 },
+  "18": { "blacksmith": 9, "common_max": 18, "epic_max": 27 }
+}
