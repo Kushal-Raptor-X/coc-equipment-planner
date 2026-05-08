@@ -82,7 +82,8 @@ let STATE = {
   onboardingDone: false,
   selectedIds: [],
   currentLevels: {},
-  view: "setup"
+  view: "setup",
+  pickerExpanded: false
 };
 
 function getOreCostRange(item, fromLevel, toLevel) {
@@ -503,6 +504,19 @@ function renderModal(item) {
   const current = STATE.currentLevels[item.id] || 1;
   const maxAtTH = thUnlocks[String(STATE.thLevel)][item.rarity === "epic" ? "epic_max" : "common_max"];
   const onSpike = (item.rarity === "epic" ? SPIKES.epic : SPIKES.common).includes(current);
+  const pickerExpanded = STATE.pickerExpanded || false;
+  
+  // Generate level list for picker
+  let levelsList = "";
+  for (let i = 1; i <= maxAtTH; i++) {
+    const isCurrent = i === current;
+    const isSpike = (item.rarity === "epic" ? SPIKES.epic : SPIKES.common).includes(i);
+    levelsList += `<div class="picker-item ${isCurrent ? "active" : ""}" data-level="${i}">
+      <span class="picker-level">${i}</span>
+      ${isSpike ? '<span class="picker-spike">✦</span>' : ""}
+    </div>`;
+  }
+  
   return `
     <div class="modal-overlay" id="modal-overlay">
       <section class="modal">
@@ -518,11 +532,19 @@ function renderModal(item) {
           <button class="level-btn" id="dec-level">−</button>
           <div class="level-text">Lv ${current}</div>
           <button class="level-btn" id="inc-level">+</button>
+          <button class="toggle-picker" id="toggle-picker" title="Toggle picker">${pickerExpanded ? "⌃" : "⌄"}</button>
         </div>
         <div class="meta-line">Max at TH${STATE.thLevel}: ${maxAtTH}</div>
         <div class="spike-container ${onSpike ? "active" : ""}">
           <span class="spike">✦ Power spike!</span>
         </div>
+        ${pickerExpanded ? `
+          <div class="level-picker" id="level-picker">
+            <div class="picker-scroll" id="picker-scroll">
+              ${levelsList}
+            </div>
+          </div>
+        ` : ""}
         <button class="btn btn-primary" id="done-modal">Done</button>
       </section>
     </div>
@@ -668,11 +690,46 @@ function bindEvents() {
       modal.addEventListener("wheel", handleWheel, { passive: false });
     }
     
+    // Picker toggle and scroll handling
+    const togglePickerBtn = document.getElementById("toggle-picker");
+    if (togglePickerBtn) {
+      togglePickerBtn.addEventListener("click", () => {
+        STATE.pickerExpanded = !STATE.pickerExpanded;
+        render();
+        // Scroll to current item when picker opens - use longer delay for DOM update
+        if (STATE.pickerExpanded) {
+          setTimeout(() => {
+            const pickerScroll = document.getElementById("picker-scroll");
+            if (pickerScroll) {
+              const current = STATE.currentLevels[item.id] || 1;
+              const activeItem = pickerScroll.querySelector(`[data-level="${current}"]`);
+              if (activeItem) {
+                const scrollTop = activeItem.offsetTop - pickerScroll.clientHeight / 2 + activeItem.clientHeight / 2;
+                pickerScroll.scrollTop = scrollTop;
+              }
+            }
+          }, 50);
+        }
+      });
+    }
+    
+    // Picker item clicks
+    const pickerItems = app.querySelectorAll(".picker-item");
+    pickerItems.forEach((item_) => {
+      item_.addEventListener("click", () => {
+        const level = parseInt(item_.dataset.level);
+        STATE.currentLevels[item.id] = level;
+        persist();
+        render();
+      });
+    });
+    
     const closeModal = () => {
       if (holdInterval) {
         clearTimeout(holdInterval);
         clearInterval(holdInterval);
       }
+      STATE.pickerExpanded = false;
       modalEquipmentId = null;
       render();
     };
