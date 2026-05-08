@@ -520,7 +520,9 @@ function renderModal(item) {
           <button class="level-btn" id="inc-level">+</button>
         </div>
         <div class="meta-line">Max at TH${STATE.thLevel}: ${maxAtTH}</div>
-        ${onSpike ? `<div style="margin:8px 0"><span class="spike">✦ Power spike!</span></div>` : ""}
+        <div class="spike-container ${onSpike ? "active" : ""}">
+          <span class="spike">✦ Power spike!</span>
+        </div>
         <button class="btn btn-primary" id="done-modal">Done</button>
       </section>
     </div>
@@ -617,17 +619,60 @@ function bindEvents() {
     const close = document.getElementById("close-modal");
     const done = document.getElementById("done-modal");
     const overlay = document.getElementById("modal-overlay");
-    dec.addEventListener("click", () => {
-      STATE.currentLevels[item.id] = Math.max(1, (STATE.currentLevels[item.id] || 1) - 1);
+    
+    // Helper function to update level
+    const updateLevel = (delta) => {
+      const current = STATE.currentLevels[item.id] || 1;
+      STATE.currentLevels[item.id] = Math.max(1, Math.min(maxAtTH, current + delta));
       persist();
       render();
-    });
-    inc.addEventListener("click", () => {
-      STATE.currentLevels[item.id] = Math.min(maxAtTH, (STATE.currentLevels[item.id] || 1) + 1);
-      persist();
-      render();
-    });
+    };
+    
+    // Hold/press functionality for buttons
+    let holdInterval = null;
+    const startHold = (delta) => () => {
+      updateLevel(delta);
+      let holdDelay = 500;
+      holdInterval = setTimeout(() => {
+        holdInterval = setInterval(() => updateLevel(delta), 80);
+      }, holdDelay);
+    };
+    const stopHold = () => {
+      if (holdInterval) {
+        clearTimeout(holdInterval);
+        clearInterval(holdInterval);
+        holdInterval = null;
+      }
+    };
+    
+    // Mouse/touch interactions
+    dec.addEventListener("mousedown", startHold(-1));
+    dec.addEventListener("touchstart", startHold(-1));
+    inc.addEventListener("mousedown", startHold(1));
+    inc.addEventListener("touchstart", startHold(1));
+    
+    document.addEventListener("mouseup", stopHold);
+    document.addEventListener("touchend", stopHold);
+    
+    // Scroll/wheel support - attach to modal or buttons
+    const handleWheel = (e) => {
+      if (document.getElementById("modal-overlay")) {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 1 : -1;
+        updateLevel(delta);
+      }
+    };
+    
+    const modal = overlay.querySelector(".modal");
+    if (modal) {
+      modal.addEventListener("wheel", handleWheel, { passive: false });
+    }
+    
     const closeModal = () => {
+      if (holdInterval) {
+        clearTimeout(holdInterval);
+        clearInterval(holdInterval);
+      }
       modalEquipmentId = null;
       render();
     };

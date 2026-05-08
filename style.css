@@ -313,6 +313,23 @@ body {
   color: #fff;
   font-size: 24px;
   cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.level-btn:hover {
+  border-color: var(--accent);
+  background: #272747;
+  box-shadow: 0 0 8px rgba(240, 165, 0, 0.2);
+}
+
+.level-btn:active {
+  transform: scale(0.95);
+  background: #2a2a4a;
 }
 
 .level-text {
@@ -329,6 +346,22 @@ body {
   border-radius: 999px;
   background: rgba(76, 175, 80, 0.24);
   color: #9df2a0;
+}
+
+.spike-container {
+  height: 24px;
+  margin: 8px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spike-container.active .spike {
+  display: inline-block;
+}
+
+.spike-container:not(.active) {
+  visibility: hidden;
 }
 
 .actions {
